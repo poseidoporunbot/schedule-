@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schedule — poseidoporunbot</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange:      rgb(232, 84, 24);
+    --orange-dim:  rgba(232, 84, 24, 0.18);
+    --orange-glow: rgba(232, 84, 24, 0.35);
+    --bg:          #04080c;
+    --bg-card:     rgba(10, 16, 22, 0.95);
+    --text-main:   #DCF0F0;
+    --text-dim:    #D1A68F;
+    --text-muted:  rgba(209, 166, 143, 0.5);
+    --border:      rgba(232, 84, 24, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 18px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0;
+    width: 60px; height: 1px;
+    background: var(--orange);
+    box-shadow: 0 0 8px var(--orange);
+  }
+
+  .header-icon {
+    font-size: 22px;
+    color: var(--orange);
+    text-shadow: 0 0 12px var(--orange-glow);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; text-shadow: 0 0 12px var(--orange-glow); }
+    50%       { opacity: 0.7; text-shadow: 0 0 20px var(--orange); }
+  }
+
+  .header-text {
+    flex: 1;
+  }
+
+  .header-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--orange);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .header-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  .header-sub::before { content: '> '; color: var(--orange); opacity: 0.5; }
+
+  /* ── COUNTDOWN PRINCIPAL ── */
+  .countdown-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--orange);
+    box-shadow: -4px 0 18px var(--orange-glow), inset 0 0 40px rgba(232,84,24,0.03);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0% 0%, 97% 0%, 100% 12%, 100% 100%, 0% 100%);
+  }
+
+  .countdown-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 35%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(232,84,24,0.05), transparent);
+    animation: scan 4s linear infinite;
+  }
+
+  @keyframes scan { to { left: 140%; } }
+
+  .next-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .next-label::before { content: '// '; color: var(--orange); }
+
+  .next-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .next-datetime {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Dígitos del countdown */
+  .countdown-digits {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .digit-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .digit-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--orange);
+    text-shadow: 0 0 20px var(--orange-glow);
+    line-height: 1;
+    min-width: 52px;
+    text-align: center;
+    background: rgba(232,84,24,0.07);
+    border: 1px solid var(--orange-dim);
+    padding: 4px 0;
+  }
+
+  .digit-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .digit-sep {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--orange-dim);
+    padding-bottom: 14px;
+    line-height: 1;
+  }
+
+  /* barra de progreso */
+  .progress-wrap {
+    margin-top: 14px;
+    height: 2px;
+    background: rgba(255,255,255,0.05);
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--orange);
+    box-shadow: 0 0 8px var(--orange);
+    transition: width 1s linear;
+  }
+
+  /* ── ESTADO: sin stream ── */
+  .no-stream {
+    text-align: center;
+    padding: 20px 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .no-stream .icon { font-size: 28px; display: block; margin-bottom: 8px; opacity: 0.4; }
+
+  /* ── PRÓXIMOS STREAMS ── */
+  .section-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 2px;
+  }
+  .section-label::before { content: '── '; color: var(--orange); opacity: 0.4; }
+  .section-label::after  { content: ' ──'; color: var(--orange); opacity: 0.4; }
+
+  .schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .schedule-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: rgba(10,16,22,0.6);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .schedule-item:hover {
+    border-left-color: var(--orange);
+    background: rgba(232,84,24,0.04);
+  }
+
+  .item-palo {
+    color: var(--orange);
+    font-size: 14px;
+    opacity: 0.7;
+    flex-shrink: 0;
+    width: 16px;
+    text-align: center;
+  }
+
+  .item-info { flex: 1; overflow: hidden; }
+
+  .item-title {
+    font-size: 11px;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-date {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .item-badge {
+    font-size: 9px;
+    color: var(--orange);
+    border: 1px solid var(--orange-dim);
+    padding: 2px 6px;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-tz {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+  .footer-tz span { color: var(--orange); opacity: 0.7; }
+
+  .footer-update {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── ERROR ── */
+  .error-msg {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 12px;
+    border: 1px solid var(--border);
+    letter-spacing: 0.1em;
+  }
+  .error-msg::before { content: '⚠ '; color: var(--orange); }
+
+  /* loading dots */
+  .loading {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 20px;
+    letter-spacing: 0.2em;
+  }
+  .loading::after {
+    content: '';
+    animation: dots 1.5s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0%  { content: ''; }
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">♠</div>
+  <div class="header-text">
+    <div class="header-title">Agenda de Streams</div>
+    <div class="header-sub">poseidoporunbot · NL5 Poker</div>
+  </div>
+</div>
+
+<div id="main-content">
+  <div class="loading">CARGANDO AGENDA</div>
+</div>
+
+<div class="footer">
+  <div class="footer-tz">TZ: <span id="tz-label">--</span></div>
+  <div class="footer-update" id="last-update">--</div>
+</div>
+
+<script>
+const CLIENT_ID    = "jlssc2znouiwyeepcowgt8lkrwf4cz";
+const TOKEN        = "j5hg0xkd4op1eldao5kacpy5ogstc6"; // App Access Token — solo lectura
+const BROADCASTER  = "63003429";
+
+const palos = ['♠', '♥', '♦', '♣'];
+let countdownInterval = null;
+let nextStreamStart   = null;
+let scheduleData      = [];
+
+// ── Helpers ────────────────────────────────────────────────────────────
+
+function randomPalo() {
+  return palos[Math.floor(Math.random() * palos.length)];
+}
+
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
+
+function formatDate(isoStr) {
+  const d = new Date(isoStr);
+  const dias   = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const meses  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${dias[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())} (hora local)`;
+}
+
+function msToComponents(ms) {
+  if (ms <= 0) return { d: 0, h: 0, m: 0, s: 0 };
+  const s = Math.floor(ms / 1000);
+  return {
+    d: Math.floor(s / 86400),
+    h: Math.floor((s % 86400) / 3600),
+    m: Math.floor((s % 3600) / 60),
+    s: s % 60
+  };
+}
+
+// ── Fetch schedule ──────────────────────────────────────────────────────
+
+async function fetchSchedule() {
+  const url = `https://api.twitch.tv/helix/schedule?broadcaster_id=${BROADCASTER}&first=5`;
+  const res = await fetch(url, {
+    headers: {
+      'Authorization': `Bearer ${TOKEN}`,
+      'Client-Id': CLIENT_ID
+    }
+  });
+  if (!res.ok) throw new Error(`Twitch API ${res.status}`);
+  const data = await res.json();
+  return data.data?.segments || [];
+}
+
+// ── Countdown tick ──────────────────────────────────────────────────────
+
+function tickCountdown() {
+  if (!nextStreamStart) return;
+  const diff = nextStreamStart - Date.now();
+  const { d, h, m, s } = msToComponents(diff);
+
+  document.getElementById('cd-d').textContent = pad(d);
+  document.getElementById('cd-h').textContent = pad(h);
+  document.getElementById('cd-m').textContent = pad(m);
+  document.getElementById('cd-s').textContent = pad(s);
+
+  // barra: progresión desde 7 días antes hasta 0
+  const totalMs  = 7 * 24 * 3600 * 1000;
+  const elapsed  = Math.max(0, totalMs - diff);
+  const pct      = Math.min(100, (elapsed / totalMs) * 100);
+  const bar = document.getElementById('cd-bar');
+  if (bar) bar.style.width = pct + '%';
+
+  if (diff <= 0) {
+    clearInterval(countdownInterval);
+    loadSchedule(); // recargar para mostrar el siguiente
+  }
+}
+
+// ── Render ──────────────────────────────────────────────────────────────
+
+function renderSchedule(segments) {
+  const now = Date.now();
+  // filtrar segmentos futuros y no cancelados
+  const upcoming = segments
+    .filter(s => !s.is_canceled && new Date(s.start_time).getTime() > now)
+    .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+  const container = document.getElementById('main-content');
+
+  if (upcoming.length === 0) {
+    container.innerHTML = `
+      <div class="no-stream">
+        <span class="icon">♠</span>
+        SIN STREAMS AGENDADOS<br>
+        <span style="opacity:0.6;font-size:9px;letter-spacing:0.1em">VUELVE A REVISAR PRONTO</span>
+      </div>`;
+    clearInterval(countdownInterval);
+    nextStreamStart = null;
+    return;
+  }
+
+  const first = upcoming[0];
+  nextStreamStart = new Date(first.start_time).getTime();
+
+  const { d, h, m, s } = msToComponents(nextStreamStart - now);
+
+  // Sección countdown principal
+  let html = `
+    <div class="countdown-block">
+      <div class="next-label">PRÓXIMO STREAM</div>
+      <div class="next-title">${first.title || 'Stream de Poker'}</div>
+      <div class="next-datetime">${formatDate(first.start_time)}</div>
+      <div class="countdown-digits">
+        <div class="digit-group">
+          <div class="digit-value" id="cd-d">${pad(d)}</div>
+          <div class="digit-label">DÍAS</div>
+        </div>
+        <div class="digit-sep">:</div>
+        <div class="digit-group">
+          <div class="digit-value" id="cd-h">${pad(h)}</div>
+          <div class="digit-label">HORAS</div>
+        </div>
+        <div class="digit-sep">:</div>
+        <div class="digit-group">
+          <div class="digit-value" id="cd-m">${pad(m)}</div>
+          <div class="digit-label">MIN</div>
+        </div>
+        <div class="digit-sep">:</div>
+        <div class="digit-group">
+          <div class="digit-value" id="cd-s">${pad(s)}</div>
+          <div class="digit-label">SEG</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="cd-bar" style="width:0%"></div>
+      </div>
+    </div>`;
+
+  // Próximos (resto)
+  if (upcoming.length > 1) {
+    html += `<div class="section-label">Próximas sesiones</div>`;
+    html += `<div class="schedule-list">`;
+    upcoming.slice(1).forEach((seg, i) => {
+      const palo = palos[i % 4];
+      const dif  = msToComponents(new Date(seg.start_time).getTime() - now);
+      const badge = dif.d > 0 ? `EN ${dif.d}D ${pad(dif.h)}H` : `EN ${pad(dif.h)}H ${pad(dif.m)}M`;
+      html += `
+        <div class="schedule-item">
+          <div class="item-palo">${palo}</div>
+          <div class="item-info">
+            <div class="item-title">${seg.title || 'Stream de Poker'}</div>
+            <div class="item-date">${formatDate(seg.start_time)}</div>
+          </div>
+          <div class="item-badge">${badge}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+
+  // Arrancar countdown tick
+  clearInterval(countdownInterval);
+  countdownInterval = setInterval(tickCountdown, 1000);
+}
+
+// ── Bootstrap ───────────────────────────────────────────────────────────
+
+async function loadSchedule() {
+  try {
+    scheduleData = await fetchSchedule();
+    renderSchedule(scheduleData);
+
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    document.getElementById('tz-label').textContent = tz;
+
+    const now = new Date();
+    document.getElementById('last-update').textContent =
+      `UPD ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  } catch (e) {
+    document.getElementById('main-content').innerHTML =
+      `<div class="error-msg">ERROR AL CARGAR — ${e.message}</div>`;
+  }
+}
+
+// Cargar al inicio y refrescar cada 3 minutos
+loadSchedule();
+setInterval(loadSchedule, 3 * 60 * 1000);
+</script>
+</body>
+</html>
